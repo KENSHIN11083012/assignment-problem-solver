@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MatrixInputComponent from '../components/MatrixInputComponent';
+import ResultsComponent from '../components/ResultsComponent';
+import StepsComponent from '../components/StepsComponent';
+---
+
+<Layout title="Problema de Asignación">
+  <div class="min-h-screen">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+        Solver: Problema de Asignación
+      </h1>
+      <p class="text-lg text-gray-600 dark:text-gray-400">
+        Resuelve el problema de asignación usando el Algoritmo Húngaro
+      </p>
+    </div>
+
+    <!-- Grid principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-1">
+        <MatrixInputComponent client:load />
+      </div>
+      <div class="lg:col-span-2">
+        <ResultsComponent client:load />
+      </div>
+    </div>
+
+    <!-- Pasos -->
+    <div class="mt-8">
+      <StepsComponent client:load />
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-12 pt-8 border-t border-gray-300 dark:border-gray-700 text-center text-gray-600 dark:text-gray-400">
+      <p>Desarrollado como proyecto educativo | Fundación de Estudios Superiores Comfanorte - FESC</p>
+    </div>
+  </div>
+</Layout>
+
+<script is:inline>
+  window.setSolverResult = function(data) {
+    window.dispatchEvent(new CustomEvent('resultUpdated', { detail: data }));
+  };
+</script>
