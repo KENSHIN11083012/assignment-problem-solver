@@ -1,5 +1,4 @@
 from typing import List, Tuple, Dict, Any
-import copy
 
 class HungarianSolver:
     """Implementación del Algoritmo Húngaro para resolver Problema de Asignación"""

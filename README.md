@@ -1,92 +1,161 @@
 # Assignment Problem Solver
 
-Solución completa al **Problema de Asignación** usando el **Algoritmo Húngaro**.
+Solución completa al **Problema de Asignación** usando el **Algoritmo Húngaro**.  
 Proyecto académico — Fundación de Estudios Superiores Comfanorte (FESC).
+
+---
+
+## Funcionalidades
+
+- Matrices de cualquier dimensión n×m (balanceadas y no balanceadas)
+- Minimización y maximización del costo total
+- Celdas prohibidas (click derecho sobre la celda)
+- Visualización paso a paso del algoritmo húngaro
+- **Tutor IA** con Google Gemini: explica cada paso y responde preguntas del ejercicio
+- Gráfico de barras y grafo bipartito de resultados
+- Exportar resultado a JSON
+- Historial de las últimas 5 soluciones (localStorage)
+- Validación en tiempo real con feedback visual
+
+---
 
 ## Stack
 
 | Capa | Tecnología |
 |------|-----------|
-| Backend | Python 3.14 + Flask 2.3 + Flask-CORS |
+| Backend | Python 3.11 + Flask 2.3 + Gunicorn |
 | Frontend | Astro 6 + React 19 + Tailwind CSS 4 |
-| Gráficos | Recharts |
-| Tests | pytest (backend) · Jest + RTL (frontend) · Cypress (E2E) |
+| IA | Google Gemini (gemini-flash-latest) |
+| Contenedores | Docker + Docker Compose + nginx |
+| Gráficos | Recharts + React Flow |
+| Tests | pytest · Jest + RTL · Cypress |
 
-## Arranque rápido
+---
 
-### 1. Backend
+## Opción 1 — Docker (recomendada, sin instalar Python ni Node)
 
-```powershell
-cd backend
-.\venv\Scripts\activate        # Windows PowerShell
-# o: source venv/bin/activate  # Git Bash / Linux / Mac
-python run.py
-# → http://localhost:5000
+### Requisitos
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado y corriendo
+
+### Pasos
+
+**1. Clonar el repositorio**
+```bash
+git clone <url-del-repositorio>
+cd assignment-problem-solver
 ```
 
-Si el venv no existe aún:
-```powershell
+**2. (Opcional) Configurar API Key de Gemini para el Tutor IA**
+
+Si querés que el Tutor IA funcione para todos los usuarios sin que cada uno configure su propia key, creá un archivo `.env` en la raíz del proyecto:
+```bash
+cp .env.example .env
+```
+Abrí `.env` y completá:
+```
+GEMINI_API_KEY=tu_api_key_aqui
+```
+> Si no configurás esto, cada usuario puede ingresar su propia key desde la interfaz del sitio. El solver funciona sin IA de todas formas.
+
+**3. Levantar los contenedores**
+```bash
+docker compose up --build
+```
+La primera vez descarga las imágenes base y compila (~2 minutos). Las siguientes veces es instantáneo con `docker compose up`.
+
+**4. Abrir el sitio**
+```
+http://localhost
+```
+
+**Para detener:**
+```bash
+docker compose down
+```
+
+---
+
+## Opción 2 — Local (sin Docker)
+
+### Requisitos
+- Python 3.11 o superior → [python.org](https://www.python.org/downloads/)
+- Node.js 22 o superior → [nodejs.org](https://nodejs.org/)
+- Git
+
+### Pasos
+
+**1. Clonar el repositorio**
+```bash
+git clone <url-del-repositorio>
+cd assignment-problem-solver
+```
+
+**2. Configurar el backend**
+```bash
 cd backend
-C:\Users\Usuario\AppData\Local\Python\pythoncore-3.14-64\python.exe -m venv venv
-.\venv\Scripts\activate
+
+# Crear entorno virtual
+python -m venv venv
+
+# Activar entorno virtual
+# Windows (PowerShell):
+.\venv\Scripts\Activate.ps1
+# Windows (Git Bash / CMD):
+source venv/Scripts/activate
+# Linux / Mac:
+source venv/bin/activate
+
+# Instalar dependencias
 pip install -r requirements.txt
-python run.py
+
+# Crear archivo de variables de entorno
+cp .env.example .env
 ```
 
-### 2. Frontend
+Abrí `backend/.env`. El servidor funciona sin cambios, pero si querés el Tutor IA con key de servidor completá:
+```
+GEMINI_API_KEY=tu_api_key_aqui
+```
 
-```powershell
+**3. Iniciar el backend**
+```bash
+# (con el venv activado, desde la carpeta backend/)
+python run.py
+# → Escuchando en http://localhost:5000
+```
+
+**4. Configurar el frontend** (en otra terminal)
+```bash
 cd frontend
 npm install
 npm run dev
-# → http://localhost:4321
+# → Escuchando en http://localhost:4321
 ```
 
-## Estructura del proyecto
+**5. Abrir el sitio**
+```
+http://localhost:4321
+```
 
-```
-assignment-problem-solver/
-├── backend/
-│   ├── app/
-│   │   ├── __init__.py              # create_app(), CORS
-│   │   ├── config.py
-│   │   ├── routes/
-│   │   │   └── assignment.py        # Blueprints: /api/solve, /api/validate, /api/examples
-│   │   ├── services/
-│   │   │   └── hungarian_algorithm.py  # Algoritmo Húngaro completo
-│   │   ├── utils/
-│   │   │   ├── validators.py        # Validación de matrices y parámetros
-│   │   │   └── response.py          # Helpers de respuesta JSON
-│   │   └── tests/
-│   │       ├── test_hungarian.py    # 8 tests del algoritmo
-│   │       └── test_api.py          # 8 tests de la API REST
-│   ├── requirements.txt
-│   └── run.py
-└── frontend/
-    ├── src/
-    │   ├── components/
-    │   │   ├── MatrixInput.tsx       # Entrada de matriz con validación en tiempo real
-    │   │   ├── ResultsPanel.tsx      # Tabla + gráfico de resultados + exportar JSON
-    │   │   ├── StepVisualizer.tsx    # Navegación paso a paso del algoritmo
-    │   │   ├── MatrixInputComponent.tsx  # Wrapper con estado de carga
-    │   │   ├── ResultsComponent.tsx  # Wrapper con historial localStorage
-    │   │   └── StepsComponent.tsx    # Wrapper de pasos
-    │   ├── lib/
-    │   │   ├── api.ts                # Cliente axios → backend
-    │   │   ├── types.ts              # Interfaces TypeScript
-    │   │   ├── storage.ts            # Historial en localStorage (últimas 5)
-    │   │   └── export.ts             # Exportar resultado a JSON
-    │   ├── pages/
-    │   │   ├── index.astro           # Página principal
-    │   │   └── about.astro           # Acerca de
-    │   └── layouts/
-    │       └── Layout.astro          # Layout con nav
-    ├── cypress/e2e/
-    │   └── assignment.cy.ts          # 8 tests E2E
-    └── src/components/__tests__/
-        ├── MatrixInput.test.tsx      # 6 tests unitarios
-        └── ResultsPanel.test.tsx     # 6 tests unitarios
-```
+> Ambos servidores deben estar corriendo al mismo tiempo.
+
+---
+
+## Tutor IA — cómo obtener una API Key de Gemini gratis
+
+1. Ingresá a [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+2. Iniciá sesión con tu cuenta de Google
+3. Clic en **"Create API Key"**
+4. Copiá la key generada
+
+Tenés dos formas de usarla:
+
+| Forma | Cuándo usarla |
+|-------|--------------|
+| Desde la UI del sitio (botón **"Configurar IA"** en el header) | Cada usuario la configura por su cuenta. Se guarda en el navegador. |
+| En el archivo `.env` del servidor (`GEMINI_API_KEY=...`) | Si querés que funcione para todos sin que cada uno configure nada. |
+
+---
 
 ## API REST
 
@@ -95,22 +164,22 @@ assignment-problem-solver/
 | GET | `/api/health` | Estado del servidor |
 | POST | `/api/solve` | Resolver problema de asignación |
 | POST | `/api/validate` | Validar matriz sin resolver |
-| GET | `/api/examples` | Lista de ejemplos predefinidos |
+| GET | `/api/examples` | Ejemplos predefinidos |
 | GET | `/api/examples/:id` | Ejemplo específico |
+| POST | `/api/ai/explain` | Explicar un paso con IA |
+| POST | `/api/ai/ask` | Responder pregunta sobre el ejercicio |
 
 ### Ejemplo de request
-
 ```json
 POST /api/solve
 {
   "matrix": [[4,8,7],[5,9,5],[7,6,8]],
   "type": "minimize",
-  "prohibitions": []
+  "prohibitions": [[0,1]]
 }
 ```
 
 ### Ejemplo de response
-
 ```json
 {
   "status": "success",
@@ -123,30 +192,67 @@ POST /api/solve
 }
 ```
 
+---
+
+## Estructura del proyecto
+
+```
+assignment-problem-solver/
+├── docker-compose.yml               # Orquesta frontend + backend
+├── .env.example                     # Plantilla de variables de entorno (raíz)
+│
+├── backend/
+│   ├── Dockerfile
+│   ├── .env.example                 # Plantilla de variables del backend
+│   ├── requirements.txt
+│   ├── run.py                       # Punto de entrada (dev y gunicorn)
+│   └── app/
+│       ├── __init__.py              # create_app(), CORS
+│       ├── routes/
+│       │   ├── assignment.py        # /api/solve, /api/validate, /api/examples
+│       │   └── ai.py                # /api/ai/explain, /api/ai/ask
+│       ├── services/
+│       │   ├── hungarian_algorithm.py
+│       │   └── gemini.py            # Cliente Gemini API
+│       └── utils/
+│           ├── validators.py
+│           └── response.py
+│
+└── frontend/
+    ├── Dockerfile                   # Build Astro → nginx
+    ├── nginx.conf                   # Proxy /api → backend, sirve estáticos
+    ├── .env.example                 # Plantilla de variables del frontend
+    └── src/
+        ├── components/
+        │   ├── MatrixInput.tsx      # Entrada de matriz con prohibiciones
+        │   ├── StepVisualizer.tsx   # Pasos del algoritmo + Tutor IA
+        │   ├── ResultsPanel.tsx     # Tabla, gráfico de barras, grafo bipartito
+        │   ├── ApiKeyModal.tsx      # Configuración de API Key desde la UI
+        │   └── ...
+        ├── lib/
+        │   ├── api.ts               # Cliente axios
+        │   └── types.ts
+        └── pages/
+            ├── index.astro
+            └── about.astro
+```
+
+---
+
 ## Tests
 
-```powershell
-# Backend (16 tests)
+```bash
+# Backend (pytest)
 cd backend
-.\venv\Scripts\pytest app/tests/ -v
+source venv/Scripts/activate   # o venv/bin/activate en Linux/Mac
+pytest app/tests/ -v
 
-# Frontend unitarios (12 tests)
+# Frontend — unitarios (Jest)
 cd frontend
 npm test
 
-# E2E con Cypress (requiere ambos servidores activos)
+# Frontend — E2E (Cypress, requiere ambos servidores corriendo)
 cd frontend
-npm run cy:open   # modo interactivo
-npm run cy:run    # headless
+npm run cy:open    # modo interactivo
+npm run cy:run     # headless
 ```
-
-## Funcionalidades
-
-- **Minimización y maximización** del costo total
-- **Matrices no balanceadas** (n×m, completa automáticamente)
-- **Celdas prohibidas** (click derecho en la celda)
-- **Visualización paso a paso** del algoritmo húngaro
-- **Gráfico de barras** de costos por asignación
-- **Exportar a JSON** el resultado completo
-- **Historial** de las últimas 5 soluciones (localStorage)
-- **Validación en tiempo real** con feedback visual

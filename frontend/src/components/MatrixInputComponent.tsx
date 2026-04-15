@@ -22,7 +22,7 @@ export default function MatrixInputComponent() {
       );
 
       if (result.status === 'success') {
-        (window as any).setSolverResult({ ...result.data, matrix });
+        (window as any).setSolverResult({ ...result.data, matrix, problem_type: type });
       } else {
         setError('Error al resolver el problema');
       }

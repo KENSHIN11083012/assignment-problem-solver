@@ -1,11 +1,10 @@
 import os
-from dotenv import load_dotenv
 
-load_dotenv()
 
 class Config:
-    DEBUG = True
+    DEBUG = os.environ.get('FLASK_DEBUG', '0') == '1'
     TESTING = False
+
 
 class TestingConfig(Config):
     TESTING = True

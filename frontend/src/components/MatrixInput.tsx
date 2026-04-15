@@ -21,7 +21,8 @@ function validateMatrix(matrix: number[][]): { valid: boolean; message: string }
 }
 
 export default function MatrixInput({ onSolve, loading = false }: MatrixInputProps) {
-  const [dimension, setDimension] = useState(3);
+  const [rows, setRows] = useState(3);
+  const [cols, setCols] = useState(3);
   const [matrix, setMatrix] = useState<number[][]>([
     [4, 8, 7],
     [5, 9, 5],
@@ -37,11 +38,20 @@ export default function MatrixInput({ onSolve, loading = false }: MatrixInputPro
     getExamples().then(setExamples).catch(console.error);
   }, []);
 
-  const handleDimensionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newDim = parseInt(e.target.value);
-    if (newDim >= 2 && newDim <= 20) {
-      setDimension(newDim);
-      setMatrix(Array(newDim).fill(null).map(() => Array(newDim).fill(1)));
+  const handleRowsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newRows = parseInt(e.target.value);
+    if (newRows >= 2 && newRows <= 20) {
+      setRows(newRows);
+      setMatrix(Array(newRows).fill(null).map(() => Array(cols).fill(1)));
+      setProhibitions(new Set());
+    }
+  };
+
+  const handleColsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newCols = parseInt(e.target.value);
+    if (newCols >= 2 && newCols <= 20) {
+      setCols(newCols);
+      setMatrix(Array(rows).fill(null).map(() => Array(newCols).fill(1)));
       setProhibitions(new Set());
     }
   };
@@ -62,13 +72,15 @@ export default function MatrixInput({ onSolve, loading = false }: MatrixInputPro
 
   const loadExample = (example: Example) => {
     setMatrix(example.matrix.map(row => [...row]));
-    setDimension(example.matrix.length);
+    setRows(example.matrix.length);
+    setCols(example.matrix[0].length);
     setProhibitions(new Set());
   };
 
   const handleImport = (imported: number[][]) => {
     setMatrix(imported);
-    setDimension(imported.length);
+    setRows(imported.length);
+    setCols(imported[0].length);
     setProhibitions(new Set());
   };
 
@@ -91,17 +103,34 @@ export default function MatrixInput({ onSolve, loading = false }: MatrixInputPro
       {/* Dimensión */}
       <div className="mb-4">
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 flex items-center">
-          Dimensión (n × n):
+          Dimensión:
           <InfoIcon tipKey="dimension" />
         </label>
-        <input
-          type="number"
-          min="2"
-          max="20"
-          value={dimension}
-          onChange={handleDimensionChange}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+        <div className="flex items-center gap-2">
+          <div className="flex-1">
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Filas (agentes)</label>
+            <input
+              type="number"
+              min="2"
+              max="20"
+              value={rows}
+              onChange={handleRowsChange}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <span className="mt-5 text-gray-500 dark:text-gray-400 font-bold">×</span>
+          <div className="flex-1">
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Columnas (tareas)</label>
+            <input
+              type="number"
+              min="2"
+              max="20"
+              value={cols}
+              onChange={handleColsChange}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Tipo */}
@@ -161,7 +190,7 @@ export default function MatrixInput({ onSolve, loading = false }: MatrixInputPro
                             ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border-yellow-300'
                             : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border-gray-200 dark:border-gray-600'
                         }`}
-                        title="Click derecho para marcar como prohibida"
+                        title="Click derecho → marcar/desmarcar como prohibida"
                       />
                     </td>
                   );
@@ -172,10 +201,16 @@ export default function MatrixInput({ onSolve, loading = false }: MatrixInputPro
         </table>
       </div>
 
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 flex items-center gap-1">
-        💡 Click derecho en una celda para marcarla como prohibida
+      <div className="mb-4 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-md flex items-start gap-2">
+        <span className="text-amber-500 text-base mt-0.5">⚠</span>
+        <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
+          <strong>Prohibiciones:</strong> haz <strong>click derecho</strong> sobre cualquier celda de la matriz para marcarla como prohibida (aparece en rojo con tachado). Vuelve a hacer click derecho para quitarla.
+          {prohibitions.size > 0 && (
+            <span className="ml-1 font-semibold">— {prohibitions.size} celda{prohibitions.size > 1 ? 's' : ''} prohibida{prohibitions.size > 1 ? 's' : ''}.</span>
+          )}
+        </p>
         <InfoIcon tipKey="prohibition" position="bottom" />
-      </p>
+      </div>
 
       {/* Ejemplos */}
       {examples.length > 0 && (
